@@ -58,8 +58,35 @@ with zipfile.ZipFile(ROOT / 'data/noto_masks.zip') as archive:
     mask_names = set(archive.namelist())
     for sid in final:
         for kind in ('road', 'slide_aerial', 'slide_lidar'): assert f'masks/{kind}/{sid}.png' in mask_names
+# Hokkaido test set (experiment E7): labels, scores and the reported metrics
+HK, HKRES = ROOT / 'road_v2/dataset_hokkaido2018_v0', ROOT / 'road_v2/results_hokkaido'
+hk_samples = {r['sample_id']: r for r in read(HK / 'samples.csv')}
+hk_labels = {r['sample_id']: r for r in read(HK / 'labels_verified.csv')}
+hk_scores = {r['sample_id']: r for r in read(HKRES / 'scores.csv')}
+assert set(hk_labels) == set(hk_scores) == {s for s, r in hk_samples.items() if r['pre_layer'] and r['post_layer']}
+hk_final = [s for s in hk_samples if s in hk_labels and int(hk_labels[s]['label']) >= 0]
+assert len(hk_final) == 726 and sum(int(hk_labels[s]['label']) for s in hk_final) == 155
+for s in hk_final:  # blocked segments are confirmed candidates; reviewed segments keep their answer
+    label, row = int(hk_labels[s]['label']), hk_labels[s]
+    assert label == 0 or hk_samples[s]['sample_type'] == 'candidate'
+    assert row['in_review'] == hk_samples[s]['in_review'] and (row['in_review'] == '0' or row['review_label'] in ('blocked', 'clear'))
+for row in hk_scores.values():
+    assert abs(float(row['score_proposed']) - (float(row['score_fused']) + float(row['score_posthead'])) / 2) < .00002
+saved = json.loads((HKRES / 'metrics.json').read_text(encoding='utf-8'))
+y = np.array([int(hk_labels[s]['label']) for s in hk_final])
+hk_models = {}
+for k in ('proposed', 'post'):
+    score = np.array([float(hk_scores[s][f'score_{k}']) for s in hk_final])
+    hk_models[k] = {'AUROC': float(roc_auc_score(y, score)), 'AUPRC': float(average_precision_score(y, score))}
+    for metric, value in hk_models[k].items(): assert abs(value - saved['models'][k][metric]) < 1e-9, (k, metric)
+with zipfile.ZipFile(ROOT / 'data/hokkaido_masks.zip') as archive:
+    assert archive.testzip() is None
+    assert {f'masks/road/{s}.png' for s in hk_samples} <= set(archive.namelist())
 summary = {'final_segments': len(final), 'blocked': 671, 'clear': 2079, 'spatial_blocks': len(block_folds),
-           'checked_oof_files': len(checked), 'models': models}
+           'checked_oof_files': len(checked), 'models': models,
+           'hokkaido': {'scored_segments': len(hk_scores), 'evaluated_segments': len(hk_final), 'blocked': int(y.sum()),
+                        'models': hk_models}}
 (ROOT / 'audit_summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
-print(json.dumps({k:v for k,v in summary.items() if k != 'models'}, indent=2))
+print(json.dumps({k:v for k,v in summary.items() if k not in ('models', 'hokkaido')}, indent=2))
+print('Hokkaido:', json.dumps(summary['hokkaido']))
 print('Proposed:', json.dumps(models['oof_ft_convnext_siamese_v2_verified']))

@@ -54,7 +54,8 @@ CONFIGS = {
 }
 EPOCHS = int(os.environ.get("FT_EPOCHS", 10))  # FT_EPOCHS=1 for a quick smoke test
 SEED_OFFSET = int(os.environ.get("FT_SEED_OFFSET", 0))  # extra seeds: fold k uses seed 100 + k + offset
-NAME_SUFFIX = os.environ.get("FT_NAME_SUFFIX", "")  # e.g. "_s2": results are written as <config>_s2_<labels>...
+NAME_SUFFIX = os.environ.get("FT_NAME_SUFFIX", "")
+SAVE_DIR = os.environ.get("FT_SAVE_DIR", "")  # if set, the trained weights of every fold are saved there  # e.g. "_s2": results are written as <config>_s2_<labels>...
 BATCH, LR_BACKBONE, LR_HEAD, WD, CROP = 32, 1e-4, 1e-3, 0.05, 224
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -183,6 +184,8 @@ def train_and_predict(cfg, data, tr, te, seed):
             loss = F.binary_cross_entropy_with_logits(logit.float(), torch.from_numpy(y[b]).float().to(DEVICE), pos_weight=pos_weight)
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
     model.eval(); out = []
+    if SAVE_DIR:
+        torch.save(model.state_dict(), Path(SAVE_DIR) / f"{cfg['mode']}_{cfg['backbone']}_seed{seed}.pt")
     with torch.no_grad():
         for i in range(0, len(te), 64):
             b = te[i:i + 64]

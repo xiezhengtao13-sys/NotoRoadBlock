@@ -22,5 +22,21 @@
     "rasterio": "1.5.1",
     "requests": "2.34.2",
     "pandas": "3.0.5"
-  }
+  },
+  "updated_on": "2026-11-01",
+  "gis_preparation": {
+    "used_for": [
+      "build_hokkaido_dataset.py",
+      "mlit_label_check.py",
+      "mlit_noto_reference.py"
+    ],
+    "python": "3.9.18",
+    "geopandas": "1.0.1",
+    "shapely": "2.0.7",
+    "pyogrio": "0.10.0",
+    "scipy": "1.11.4",
+    "numpy": "1.26.2",
+    "Pillow": "10.1.0"
+  },
+  "hokkaido_scoring": "training environment, GPU with bfloat16 autocast; see docs/reproduction.md"
 }

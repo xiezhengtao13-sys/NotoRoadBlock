@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 import sys
 import threading
@@ -21,7 +22,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent
-DS = ROOT / "dataset_noto2024_v0"
+DS = ROOT / os.environ.get("REVIEW_DS", "dataset_noto2024_v0")  # e.g. REVIEW_DS=dataset_hokkaido2018_v0
 REVIEW = DS / "review"
 LABELS = {"blocked", "partial", "clear", "unclear", "invalid", "snow", "occluded"}
 LOCK = threading.Lock()
@@ -72,7 +73,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8"))
             who, sid, label, note = str(d["reviewer"]), str(d["sample_id"]), str(d["label"]), str(d.get("note", ""))[:500]
-            if not who.strip() or not re.fullmatch(r"noto_\d{5}", sid) or label not in LABELS:
+            if not who.strip() or not re.fullmatch(r"(noto|kuma|hok)_\d{5,6}", sid) or label not in LABELS:
                 raise ValueError("reviewer, sample_id or label not valid")
         except Exception as e:  # malformed request from the page
             return self._json({"error": str(e)}, 400)

@@ -1,4 +1,4 @@
-"""Data figures for the Buildings manuscript (paper_buildings/figures/), English labels.
+"""Data figures for the manuscript (written to paper_buildings/figures/), English labels.
 
   fig1_study_area.png  GSI hillshade base map, OSM roads, the five GSI interpretation areas, slope-failure polygons,
                        dataset segments, scale bar and an inset of Japan
@@ -26,13 +26,14 @@ import numpy as np
 from matplotlib.patches import Polygon as MplPolygon, Rectangle
 from PIL import Image, ImageFilter
 from shapely.geometry import shape
+from paper_plot_style import apply_fonts, TITLE
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent
 DS = ROOT / "dataset_noto2024_v0"
 EXT = ROOT / "external"
 OUT = ROOT.parent / "paper_buildings" / "figures"
-plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 9})
+apply_fonts()
 REGION_EN = {"suzu-wajimaEAST": "Suzu–Wajima East", "wajimaCENTRAL": "Wajima Central", "wajimaWEST": "Wajima West",
              "anamizu": "Anamizu", "nanao": "Nanao"}
 
@@ -163,11 +164,12 @@ def fig_examples(rows, blocked, clear):
             rgb[e] = (255, 43, 214)
             a.imshow(rgb); a.set_xticks([]); a.set_yticks([])
             date = r[{"pre": "pre_date", "post": "post_date", "post_apr": "post_apr_date"}[kind]]
-            a.set_title(f"{title} ({date})", fontsize=8, pad=2)
+            a.set_title(f"{title} ({date})", fontsize=TITLE, fontweight="normal", pad=3)
         road = r["highway"].replace("_", " ")
-        axes[i, 0].set_ylabel(f"({chr(97 + i)}) {lab}\n{road}", fontsize=8.5)
+        axes[i, 0].set_ylabel(f"({chr(97 + i)}) {lab}\n{road}", fontsize=TITLE)
     fig.tight_layout(h_pad=0.6, w_pad=0.3)
     fig.savefig(OUT / "fig3_examples.jpg", dpi=300, facecolor="white", pil_kwargs={"quality": 92})
+    fig.savefig(OUT / "fig3_examples.pdf", facecolor="white")
     plt.close(fig)
     print("[done]", OUT / "fig3_examples.jpg")
 

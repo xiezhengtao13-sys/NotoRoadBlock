@@ -16,6 +16,9 @@ from shapely.geometry import LineString, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT))
+from paper_plot_style import apply_fonts
 OUT = ROOT / 'paper_revision/figures'
 OUT.mkdir(parents=True, exist_ok=True)
 CACHE = ROOT / 'paper_revision/tile_cache'
@@ -129,7 +132,7 @@ close_size = (round(2*zoom_w), round(2*zoom_h))
 closeup = compose(LAYERS[1], 18, close_origin, close_size)
 closeup.save(OUT/'landscape_blockage_closeup.jpg', quality=96)
 
-plt.rcParams.update({'font.family': 'Arial', 'font.size': 8})
+apply_fonts()
 fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.65), facecolor='white')
 titles = ['(a) Pre-event | 2020', '(b) Post-event | 11 January 2024',
           '(c) Road blockage annotations', '(d) Post-event blockage close-up']
@@ -149,11 +152,11 @@ for n, (ax, title) in enumerate(zip(axes.flat, titles)):
 axes[1, 0].imshow(overlay)
 axes[1, 0].legend(handles=[Line2D([0], [0], color=RED, lw=5, alpha=.65, label='Blocked'),
                           Line2D([0], [0], color=GREEN, lw=5, alpha=.65, label='Unblocked')],
-                  loc='upper left', fontsize=7, framealpha=.95)
+                  loc='upper left', fontsize=8, framealpha=.95)
 axes[1, 0].add_patch(Rectangle((zx, zy), zoom_w, zoom_h, fill=False, edgecolor='white',
                              linewidth=1, linestyle='--',
                              path_effects=[pe.withStroke(linewidth=2, foreground='#333333')]))
-axes[1, 0].text(zx, zy-9, 'Detail in (d)', color='white', fontsize=7,
+axes[1, 0].text(zx, zy-9, 'Detail in (d)', color='white', fontsize=8,
                  path_effects=[pe.withStroke(linewidth=2, foreground='#333333')])
 fig.subplots_adjust(left=.005, right=.995, top=.96, bottom=.105, hspace=.16, wspace=.035)
 # Connect the right corners of the selected extent to the matching left corners
@@ -166,9 +169,9 @@ for overview_y, detail_y in ((zy, 0), (zy+zoom_h, close_size[1])):
         clip_on=False, zorder=5,
         path_effects=[pe.withStroke(linewidth=2, foreground='#333333')])
     fig.add_artist(connector)
-fig.text(.01, .045, 'Source: GSI orthophotos | OSM roads', fontsize=7, color='#526575')
+fig.text(.01, .045, 'Source: GSI orthophotos | OSM roads', fontsize=8, color='#526575')
 fig.text(.01, .022, 'Road annotations: blocked segments in red; remaining mapped roads in green',
-         fontsize=7, color='#526575')
+         fontsize=8, color='#526575')
 fig.savefig(OUT/'fig_landscape.jpg', dpi=400, pil_kwargs={'quality': 96})
 fig.savefig(OUT/'fig_landscape.pdf', dpi=300)
 metadata = {

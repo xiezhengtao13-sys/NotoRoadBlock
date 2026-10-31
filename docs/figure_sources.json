@@ -172,5 +172,86 @@
       "vertical_alignment": "bottom",
       "gap_above_boxes_axes_units": 0.021
     }
+  },
+  "hokkaido_examples": [
+    {
+      "sample_id": "hok_08580",
+      "label": 1,
+      "score": 0.99824,
+      "pre": "2011",
+      "post": "2018-09-11",
+      "stratum": "candidate",
+      "category": "Detected",
+      "row": 1,
+      "selection": "seeded random draw (seed 3)"
+    },
+    {
+      "sample_id": "hok_23849",
+      "label": 1,
+      "score": 0.98842,
+      "pre": "2011",
+      "post": "2018-09-11",
+      "stratum": "candidate",
+      "category": "Detected",
+      "row": 1,
+      "selection": "seeded random draw (seed 3)"
+    },
+    {
+      "sample_id": "hok_51400",
+      "label": 0,
+      "score": 0.92513,
+      "pre": "2015",
+      "post": "2018-09-06",
+      "stratum": "candidate",
+      "category": "False alarm",
+      "row": 2,
+      "selection": "seeded random draw (seed 3)"
+    },
+    {
+      "sample_id": "hok_43309",
+      "label": 0,
+      "score": 0.98722,
+      "pre": "2011",
+      "post": "2018-09-11",
+      "stratum": "near",
+      "category": "False alarm",
+      "row": 2,
+      "selection": "seeded random draw (seed 3)"
+    },
+    {
+      "sample_id": "hok_42614",
+      "label": 1,
+      "score": 0.08244,
+      "pre": "2011",
+      "post": "2018-09-06",
+      "stratum": "candidate",
+      "category": "Missed",
+      "row": 3,
+      "selection": "seeded random draw (seed 3)"
+    },
+    {
+      "sample_id": "hok_43210",
+      "label": 1,
+      "score": 0.0049,
+      "pre": "2011",
+      "post": "2018-09-11",
+      "stratum": "candidate",
+      "category": "Missed",
+      "row": 3,
+      "selection": "seeded random draw (seed 3)"
+    }
+  ],
+  "manuscript_figures": {
+    "1": "framework overview: paper_revision/nh_figures.py",
+    "2": "network architecture: paper_revision/draw_diagrams.py (fig_network)",
+    "3": "study area: paper_revision/nh_figures.py --map (paper_figures.fig_study_area)",
+    "4": "dataset preparation: paper_revision/draw_diagrams.py (fig_dataprep)",
+    "5": "dataset examples (data_examples): paper_revision/update_examples.py",
+    "6": "model comparison: paper_results.py (fig4_models_verified)",
+    "7": "leave-one-region-out test: paper_results.py (fig5_loro_verified)",
+    "8": "screening: paper_results.py (fig6_screening_verified)",
+    "9": "cross-validation examples (qualitative_examples): paper_results.py (fig7_examples_verified)",
+    "10": "Hokkaido test-set examples (hokkaido_examples): paper_hokkaido_examples.py",
+    "11": "landscape context (landscape): paper_revision/draw_landscape.py"
   }
 }

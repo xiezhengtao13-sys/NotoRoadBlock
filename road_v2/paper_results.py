@@ -1,4 +1,4 @@
-"""Results tables and figures for the Buildings manuscript from road_v2/results_noto/ (English labels).
+"""Results tables and figures for the manuscript from road_v2/results_noto/ (English labels).
 
 The manuscript presents a segment-based bi-temporal change-detection method. The proposed network (convnext_siamese_v2,
 finetune_noto_v2.py: global features and a local change map pooled along the road corridor, fused and post-event heads)
@@ -36,6 +36,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageFilter
 from sklearn.metrics import average_precision_score, roc_auc_score
+from paper_plot_style import apply_fonts, TITLE, LABEL, SMALL
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent
@@ -43,7 +44,8 @@ RES = ROOT / "results_noto"
 DS = ROOT / "dataset_noto2024_v0"
 PAPER = ROOT.parent / "paper_buildings"
 POPULATION, POP_CANDIDATES = 102368, 1123  # road segments in the interpretation extent; GSI candidates among them
-plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 9, "axes.edgecolor": "#888888",
+apply_fonts()
+plt.rcParams.update({"axes.edgecolor": "#888888",
                      "axes.spines.top": False, "axes.spines.right": False})
 FROZEN = [("road class only (no pixels)", "Road class only (no image)"),
           ("colour stats, after", "Colour statistics, post"),
@@ -187,11 +189,11 @@ def fig_models(rows, src):
         col = [GREY if r["name"].startswith(("Road class", "Colour")) else colour[r["kind"]] for r in rows]
         ax.barh(yy, v, xerr=e, color=col, height=0.65, error_kw=dict(lw=0.8, capsize=2))
         for y_, x_, e_ in zip(yy, v, e):
-            ax.text(x_ + e_ + 0.012, y_, f"{x_:.2f}", va="center", fontsize=7.5)
+            ax.text(x_ + e_ + 0.012, y_, f"{x_:.2f}", va="center", fontsize=SMALL)
         chance = 0.5 if m == "AUROC" else rows[0]["chance_AUPRC_mean"]
         ax.axvline(chance, color=INK, ls="--", lw=0.8)
-        ax.text(chance + 0.01, yy[0] + 0.55, "chance", fontsize=7, color=INK)
-        ax.set_xlim(0 if m == "AUPRC" else 0.4, 1.0); ax.set_title(m, fontsize=9.5)
+        ax.text(chance + 0.01, yy[0] + 0.55, "chance", fontsize=SMALL, color=INK)
+        ax.set_xlim(0 if m == "AUPRC" else 0.4, 1.0); ax.set_title(m, fontsize=TITLE)
     axes[0].set_yticks(yy, [r["name"] for r in rows], fontsize=8)
     for lab in axes[0].get_yticklabels():
         if lab.get_text() == PROPOSED:
@@ -200,10 +202,11 @@ def fig_models(rows, src):
     fig.legend(handles=[Patch(color=GREY, label="No deep features"), Patch(color=BLUE, label="Frozen features + logistic regression"),
                         Patch(color=ORANGE, label="Fine-tuned, single-temporal"),
                         Patch(color=PURPLE, label="Fine-tuned, bi-temporal, global fusion"), Patch(color=RED, label="Proposed network")],
-               fontsize=7.5, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.55, 0.0))
+               fontsize=SMALL, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.55, 0.0))
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     out = PAPER / "figures" / f"fig4_models_{src}.png"
-    fig.savefig(out, dpi=300, facecolor="white"); plt.close(fig)
+    fig.savefig(out, dpi=300, facecolor="white")
+    fig.savefig(out.with_suffix(".pdf"), facecolor="white"); plt.close(fig)
     return out
 
 
@@ -312,14 +315,17 @@ def fig_screening(src):
     axes[0].plot(xr, xr, color=GREY, ls=":", lw=0.9, label="Random inspection")
     axes[0].set_xscale("log"); axes[0].set_xlim(0.1, 100); axes[0].set_ylim(0, 100)
     axes[0].set_xlabel("Share of road segments inspected (%)"); axes[0].set_ylabel("Blocked segments found (%)")
-    axes[0].legend(fontsize=7, frameon=False, loc="upper left")
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, fontsize=SMALL, frameon=False, loc="upper center",
+               ncol=3, bbox_to_anchor=(0.5, 1.0))
     axes[1].set_xlabel("Recall (%)"); axes[1].set_ylabel("Precision (%)"); axes[1].set_ylim(0, 100)
     if prev is not None:
         axes[1].axhline(prev * 100, color=GREY, ls=":", lw=0.9)
-        axes[1].text(2, prev * 100 + 2, "random inspection", fontsize=7, color=GREY)
-    fig.tight_layout()
+        axes[1].text(2, prev * 100 + 2, "random inspection", fontsize=SMALL, color=GREY)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     out = PAPER / "figures" / f"fig6_screening_{src}.png"
-    fig.savefig(out, dpi=300, facecolor="white"); plt.close(fig)
+    fig.savefig(out, dpi=300, facecolor="white")
+    fig.savefig(out.with_suffix(".pdf"), facecolor="white"); plt.close(fig)
     return out
 
 
@@ -376,19 +382,20 @@ def fig_loro(src, lo):
         if m == "AUPRC":
             ax.scatter(x, [lo["frozen"][g]["chance_AUPRC"] for g in regs], marker="_", s=300, color=INK, zorder=5,
                        label="Chance (prevalence)")
-        ax.set_xticks(x, [f"{REGION_EN[g]}\n({n_pos[g]})" for g in regs], fontsize=7.5)
-        ax.set_ylim(0.5 if m == "AUROC" else 0.0, 1.0); ax.set_title(m, fontsize=9.5)
+        ax.set_xticks(x, [f"{REGION_EN[g]}\n({n_pos[g]})" for g in regs], fontsize=SMALL)
+        ax.set_ylim(0.5 if m == "AUROC" else 0.0, 1.0); ax.set_title(m, fontsize=TITLE)
     handles, labels_ = [], []
     for ax in axes:
         h, l = ax.get_legend_handles_labels()
         for hh, ll in zip(h, l):
             if ll not in labels_:
                 handles.append(hh); labels_.append(ll)
-    fig.legend(handles, labels_, fontsize=7, frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.07))
-    fig.text(0.5, -0.03, "Held-out region (number of blocked segments)", ha="center", fontsize=8)
+    fig.legend(handles, labels_, fontsize=SMALL, frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.07))
+    fig.text(0.5, -0.03, "Held-out region (number of blocked segments)", ha="center", fontsize=LABEL)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     out = PAPER / "figures" / f"fig5_loro_{src}.png"
-    fig.savefig(out, dpi=300, facecolor="white", bbox_inches="tight"); plt.close(fig)
+    fig.savefig(out, dpi=300, facecolor="white", bbox_inches="tight")
+    fig.savefig(out.with_suffix(".pdf"), facecolor="white", bbox_inches="tight"); plt.close(fig)
     return out
 
 
@@ -428,12 +435,13 @@ def fig_examples(src, n=2, overrides=None):
                 rgb = np.array(Image.open(DS / f"chips/{kind}" / f"{r['sample_id']}.jpg").convert("RGB"))
                 rgb[outline(r["sample_id"])] = (255, 43, 214)
                 a.imshow(rgb)
-                a.set_title(("Pre-event" if kind == "pre" else f"Post-event, score {r['score']:.2f}"), fontsize=7.5, pad=2)
+                a.set_title(("Pre-event" if kind == "pre" else f"Post-event, score {r['score']:.2f}"), fontsize=LABEL, fontweight="normal", pad=3)
                 if j == 0 and k == 0:
-                    a.set_ylabel(g, fontsize=9)
+                    a.set_ylabel(g, fontsize=TITLE)
     fig.tight_layout(h_pad=0.6, w_pad=0.3)
     out = PAPER / "figures" / f"fig7_examples_{src}.jpg"
-    fig.savefig(out, dpi=300, facecolor="white", pil_kwargs={"quality": 92}); plt.close(fig)
+    fig.savefig(out, dpi=300, facecolor="white", pil_kwargs={"quality": 92})
+    fig.savefig(out.with_suffix(".pdf"), facecolor="white"); plt.close(fig)
     (PAPER / 'figures' / f'qualitative_provenance_{src}.json').write_text(json.dumps(records, indent=2), encoding='utf-8')
     return out
 

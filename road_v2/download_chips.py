@@ -1,4 +1,4 @@
-"""Reconstruct selected original GSI chips from saved layer and zoom-18 crop metadata."""
+"""Reconstruct selected original GSI chips from saved layer and zoom-18 crop metadata (NotoRoadBlock or the Hokkaido test set)."""
 from pathlib import Path
 import argparse, concurrent.futures, csv, io, json, re, time
 import urllib.error, urllib.request
@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-DS = ROOT / 'dataset_noto2024_v0'
+DATASETS = {'noto': ROOT / 'dataset_noto2024_v0', 'hokkaido': ROOT / 'dataset_hokkaido2018_v0'}
 CACHE = ROOT / 'tile_cache'
 Z = 18
 
@@ -32,12 +32,16 @@ def fetch(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dataset', choices=sorted(DATASETS), default='noto')
     parser.add_argument('--ids', nargs='+')
-    parser.add_argument('--paper-only', action='store_true')
-    parser.add_argument('--kinds', nargs='+', choices=('pre', 'post', 'post_apr'), default=['pre', 'post'])
+    parser.add_argument('--paper-only', action='store_true', help='evaluated segments (label >= 0)')
+    parser.add_argument('--labelled', action='store_true', help='all segments of labels_verified.csv')
+    parser.add_argument('--kinds', nargs='+', choices=('pre', 'post', 'post_apr', 'later'), default=['pre', 'post'])
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
-    if not args.ids and not args.paper_only: parser.error('Choose --ids or --paper-only; no implicit bulk download.')
+    if not (args.ids or args.paper_only or args.labelled):
+        parser.error('Choose --ids, --paper-only or --labelled; no implicit bulk download.')
+    DS = DATASETS[args.dataset]
     rows = list(csv.DictReader(open(DS / 'samples.csv', encoding='utf-8-sig')))
     labels = {r['sample_id']: int(r['label']) for r in csv.DictReader(open(DS / 'labels_verified.csv', encoding='utf-8-sig'))}
     if args.ids:
@@ -45,12 +49,13 @@ def main():
         if missing: parser.error('Unknown sample IDs: ' + ', '.join(sorted(missing)))
         rows = [r for r in rows if r['sample_id'] in args.ids]
     if args.paper_only: rows = [r for r in rows if labels.get(r['sample_id'], -9) >= 0]
+    if args.labelled: rows = [r for r in rows if r['sample_id'] in labels]
     targets, jobs = [], set()
     for row in rows:
-        assert re.fullmatch(r'noto_\d{5}', row['sample_id'])
+        assert re.fullmatch(r'(noto|hok)_\d{5}', row['sample_id'])
         x0, y0 = int(row['x0']), int(row['y0'])
         for kind in args.kinds:
-            layer = row[f'{kind}_layer']
+            layer = row.get(f'{kind}_layer', '')
             if not layer: continue
             target = DS / 'chips' / kind / f"{row['sample_id']}.jpg"
             if target.exists(): continue
@@ -72,7 +77,7 @@ def main():
             sy0, sy1 = max(y0,y*256), min(y0+256,y*256+256)
             rgba[sy0-y0:sy1-y0,sx0-x0:sx1-x0] = tile[sy0-y*256:sy1-y*256,sx0-x*256:sx1-x*256]
         valid = float((rgba[:,:,3] > 0).mean())
-        if valid < float(row[f'{kind}_valid']) - .001:
+        if valid < float(row.get(f'{kind}_valid') or 0) - .001:
             raise RuntimeError(f"Reduced source coverage: {row['sample_id']} {kind}: {valid:.4f}")
         target.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(rgba[:,:,:3]).save(target, quality=90)

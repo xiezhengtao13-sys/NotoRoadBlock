@@ -1,0 +1,68 @@
+[
+ {
+  "sample_id": "hok_08580",
+  "label": 1,
+  "score": 0.99824,
+  "pre": "2011",
+  "post": "2018-09-11",
+  "stratum": "candidate",
+  "category": "Detected",
+  "row": 1,
+  "selection": "seeded random draw (seed 3)"
+ },
+ {
+  "sample_id": "hok_23849",
+  "label": 1,
+  "score": 0.98842,
+  "pre": "2011",
+  "post": "2018-09-11",
+  "stratum": "candidate",
+  "category": "Detected",
+  "row": 1,
+  "selection": "seeded random draw (seed 3)"
+ },
+ {
+  "sample_id": "hok_51400",
+  "label": 0,
+  "score": 0.92513,
+  "pre": "2015",
+  "post": "2018-09-06",
+  "stratum": "candidate",
+  "category": "False alarm",
+  "row": 2,
+  "selection": "seeded random draw (seed 3)"
+ },
+ {
+  "sample_id": "hok_43309",
+  "label": 0,
+  "score": 0.98722,
+  "pre": "2011",
+  "post": "2018-09-11",
+  "stratum": "near",
+  "category": "False alarm",
+  "row": 2,
+  "selection": "seeded random draw (seed 3)"
+ },
+ {
+  "sample_id": "hok_42614",
+  "label": 1,
+  "score": 0.08244,
+  "pre": "2011",
+  "post": "2018-09-06",
+  "stratum": "candidate",
+  "category": "Missed",
+  "row": 3,
+  "selection": "seeded random draw (seed 3)"
+ },
+ {
+  "sample_id": "hok_43210",
+  "label": 1,
+  "score": 0.0049,
+  "pre": "2011",
+  "post": "2018-09-11",
+  "stratum": "candidate",
+  "category": "Missed",
+  "row": 3,
+  "selection": "seeded random draw (seed 3)"
+ }
+]

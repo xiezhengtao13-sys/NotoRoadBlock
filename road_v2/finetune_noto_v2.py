@@ -237,6 +237,8 @@ def train_and_predict(cfg, data, tr, te, seed, fold_idx=0):
         print(f"    fold {fold_idx} epoch {ep + 1}/{epochs}: {sec_ep:.1f} s | peak GPU mem: {peak_mb:.1f} MB", flush=True)
 
     model.eval()
+    if base.SAVE_DIR:  # FT_SAVE_DIR: keep the trained weights of every fold
+        torch.save(model.state_dict(), str(base.SAVE_DIR) + f"/v2_aux{int(aux)}_al{int(model.align)}_co{int(model.corridor)}_lo{int(model.local)}_fold{fold_idx}_seed{seed}.pt")
     out_p, out_fused, out_post = [], [], []
     with torch.no_grad():
         for i in range(0, len(te), 64):

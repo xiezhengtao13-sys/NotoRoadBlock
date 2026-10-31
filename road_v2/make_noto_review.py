@@ -258,10 +258,13 @@ window.addEventListener("beforeunload", e => { if (pending.length) { e.preventDe
 async function loadLabels() {
   labels = {};
   if (!who) return;
-  try { labels = await (await fetch(`/api/labels?reviewer=${encodeURIComponent(who)}`)).json(); }
+  try {  // keep only the answers to segments of this review list (a reviewer file may also hold other batches)
+    const all = await (await fetch(`/api/labels?reviewer=${encodeURIComponent(who)}`)).json();
+    const ids = new Set(items.map(x => x.id)); for (const k in all) if (ids.has(k)) labels[k] = all[k];
+  }
   catch (e) { setStatus("连不上审核服务：答案会先暂存在浏览器里", "bad"); }
   loadPending();
-  pending.forEach(p => labels[p.sample_id] = {label: p.label, note: p.note});
+  const ids = new Set(items.map(x => x.id)); pending.forEach(p => { if (ids.has(p.sample_id)) labels[p.sample_id] = {label: p.label, note: p.note}; });
 }
 function firstTodo(from = 0) {
   for (let k = 0; k < items.length; k++) { const j = (from + k) % items.length; if (!labels[items[j].id]) return j; }

@@ -1,0 +1,26 @@
+{
+ "r_site_m": 30,
+ "sites": {
+  "damaged_area": {
+   "description": "major trunk-road damage sites",
+   "n": 57,
+   "within_r_of_population": 52,
+   "beside_slope_failure": 19
+  },
+  "keikai": {
+   "description": "debris-clearing sites",
+   "n": 47,
+   "within_r_of_population": 43,
+   "beside_slope_failure": 8
+  }
+ },
+ "dataset_segments_within_r": {
+  "n": 44,
+  "candidates": 34,
+  "candidates_blocked": 27,
+  "candidates_at_clearing_sites": 9,
+  "candidates_at_clearing_sites_blocked": 9,
+  "non_candidates": 10
+ },
+ "dataset_blocked_total": 671
+}
