@@ -17,8 +17,8 @@ OUT.mkdir(parents=True,exist_ok=True)
 INK='#18384b'; BLUE='#326d9a'; TEAL='#278b80'
 
 def workflow():
-    fig,axs=plt.subplots(1,4,figsize=(7.2,2.65),gridspec_kw={'wspace':.13})
-    titles=['(a) Road segments','(b) Paired inputs','(c) Siamese network','(d) Inspection ranking']
+    fig,axs=plt.subplots(1,4,figsize=(7.2,3.0),gridspec_kw={'wspace':.13})
+    titles=['(a) Road\nsegments','(b) Paired\ninputs','(c) Siamese\nnetwork','(d) Inspection\nranking']
     for ax,title in zip(axs,titles):
         ax.set(xlim=(0,1),ylim=(0,1));ax.axis('off')
         ax.text(.5,.98,title,ha='center',va='top',fontsize=8.5,fontweight='bold',color=INK)
@@ -45,8 +45,8 @@ def workflow():
     box(.03,.38,.44,.19,'Global\nfeatures','#edf4f9')
     box(.54,.38,.44,.19,'Local road\nchange','#ecf8f5')
     arr((.35,.68),(.25,.58));arr((.65,.68),(.76,.58))
-    box(.10,.14,.80,.13,'Blockage probability','#fff4e4')
-    arr((.25,.38),(.38,.27));arr((.76,.38),(.63,.27))
+    box(.10,.12,.80,.18,'Blockage\nprobability','#fff4e4')
+    arr((.25,.38),(.38,.30));arr((.76,.38),(.63,.30))
     ax=axs[3]
     pts=np.array([[.1,.76],[.29,.66],[.43,.49],[.59,.39],[.80,.29],[.93,.22]])
     segs=np.stack([pts[:-1],pts[1:]],axis=1)

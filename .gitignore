@@ -23,3 +23,6 @@ paper_buildings/figures/
 *.pth
 *.ckpt
 audit_summary.json
+paper_figures/tile_cache/
+paper_figures/out/*
+!paper_figures/out/fig11_segment_probabilities.csv

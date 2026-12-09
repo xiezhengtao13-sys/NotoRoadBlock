@@ -6,4 +6,4 @@ GSI-derived masks and interpretation evidence retain the applicable GSI source t
 
 Official MLIT road records are not redistributed; `results_noto/mlit_label_check.json` contains counts derived from them only.
 
-The complete original imagery is not redistributed in this Git repository. The trained network weights attached to the GitHub release were fine-tuned on GSI imagery from `timm` ImageNet initialisations. Downloaded imagery retains its source terms. Third-party licences are not replaced by a software licence. The authors have not yet selected a software licence for their original code.
+The complete original imagery is not redistributed in this Git repository. The trained network weights attached to the GitHub release were fine-tuned on GSI imagery from `timm` ImageNet initialisations. Downloaded imagery retains its source terms. Third-party licences are not replaced by a software licence. The original source code of this repository is released under the MIT License (see `LICENSE`); that licence does not extend to third-party data.

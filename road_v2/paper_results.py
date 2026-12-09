@@ -369,7 +369,7 @@ def fig_loro(src, lo):
               (lo.get("convnext_post"), "ConvNeXt-T fine-tuned, post", ORANGE),
               (lo.get("frozen"), "DINOv2-B frozen, road-pooled", BLUE)]
     series = [s for s in series if s[0]]
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    fig, axes = plt.subplots(2, 1, figsize=(7.2, 5.8))
     x = np.arange(len(regs)); w = 0.8 / len(series)
     n_pos = {g: lo["frozen"][g]["n_pos"] for g in regs}
     for ax, m in zip(axes, ("AUROC", "AUPRC")):
@@ -390,9 +390,9 @@ def fig_loro(src, lo):
         for hh, ll in zip(h, l):
             if ll not in labels_:
                 handles.append(hh); labels_.append(ll)
-    fig.legend(handles, labels_, fontsize=SMALL, frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.07))
+    fig.legend(handles, labels_, fontsize=SMALL, frameon=False, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.03))
     fig.text(0.5, -0.03, "Held-out region (number of blocked segments)", ha="center", fontsize=LABEL)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.tight_layout(rect=(0, 0.03, 1, 0.82), h_pad=1.5)
     out = PAPER / "figures" / f"fig5_loro_{src}.png"
     fig.savefig(out, dpi=300, facecolor="white", bbox_inches="tight")
     fig.savefig(out.with_suffix(".pdf"), facecolor="white", bbox_inches="tight"); plt.close(fig)

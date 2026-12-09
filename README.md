@@ -95,4 +95,27 @@ Road geometries and OSM attributes: **© OpenStreetMap contributors**, under [OD
 
 GSI imagery and interpreted slope-failure and deposit polygons of both events: **Source: Geospatial Information Authority of Japan**. Masks and label evidence are derived products prepared by the research authors, not official GSI road-status products. See [GSI terms of use](https://www.gsi.go.jp/ENGLISH/page_e30286.html) and [data-source details](docs/data_sources.md).
 
-See [DATA_LICENSE.md](DATA_LICENSE.md) for the distinction between third-party data terms and software. A software licence has not yet been selected by the authors.
+See [DATA_LICENSE.md](DATA_LICENSE.md) for the distinction between third-party data terms and software.
+
+## Figure scripts
+
+`paper_figures/` contains the scripts that drew the final versions of the manuscript figures from the saved results and the restored chips. Outputs are written to `paper_figures/out/`.
+
+| Script | Figure |
+|---|---|
+| `fig2_network.py` | Network architecture |
+| `fig4_dataprep.py` | Dataset preparation workflow |
+| `fig5_examples.py` | Blocked and clear example segments |
+| `fig67_results.py` | Model comparison and leave-one-region-out transfer (runs `road_v2/paper_results.py`) |
+| `fig8_screening.py` | Inspection workload curves |
+| `score_fig11.py`, `fig11_probability.py` | Blockage probability map near Anamizu; the scores are saved in `paper_figures/out/fig11_segment_probabilities.csv` |
+
+`requirements-analysis.txt` covers the plotting scripts; `score_fig11.py` also needs the training requirements and the released weights.
+
+## Licence
+
+The original source code is released under the [MIT License](LICENSE). Data derived from OpenStreetMap, the Geospatial Information Authority of Japan and other third parties keep their own terms ([DATA_LICENSE.md](DATA_LICENSE.md)).
+
+## Citation
+
+Citation metadata are given in [CITATION.cff](CITATION.cff); GitHub shows them under "Cite this repository".
