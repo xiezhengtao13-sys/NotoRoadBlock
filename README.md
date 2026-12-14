@@ -103,10 +103,12 @@ See [DATA_LICENSE.md](DATA_LICENSE.md) for the distinction between third-party d
 
 | Script | Figure |
 |---|---|
-| `fig2_network.py` | Network architecture |
+| `fig1_framework.py` | Framework overview (Figure 1) |
+| `fig2_network.py` | Network architecture (Figure 2) |
 | `fig4_dataprep.py` | Dataset preparation workflow |
 | `fig5_examples.py` | Blocked and clear example segments |
-| `fig67_results.py` | Model comparison and leave-one-region-out transfer (runs `road_v2/paper_results.py`) |
+| `fig67_results.py` | Model comparison (Figure 6; runs `road_v2/paper_results.py`) |
+| `fig7_loro.py` | Leave-one-region-out transfer (Figure 7), with the two panels on one shared region axis |
 | `fig8_screening.py` | Inspection workload curves |
 | `score_fig11.py`, `fig11_probability.py` | Blockage probability map near Anamizu; the scores are saved in `paper_figures/out/fig11_segment_probabilities.csv` |
 

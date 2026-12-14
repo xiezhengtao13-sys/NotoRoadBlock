@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'road_v2'))
 from paper_plot_style import apply_fonts, TITLE, LABEL, SMALL
 
-OUT = Path(__file__).resolve().parent / "out"; OUT.mkdir(exist_ok=True)
+OUT = Path(__file__).resolve().parent / "out"
 DS = Path(__file__).resolve().parent.parent / "road_v2" / "dataset_noto2024_v0"
 apply_fonts()
 INK, BLUE, TEAL, AMBER = "#142b3b", "#326d9a", "#278b80", "#c68937"
@@ -48,6 +48,8 @@ def save(fig,name):
     plt.close(fig)
 
 def network():
+    # 2026-12-14: labels moved clear of the box edges, wider boxes for the longer labels,
+    # and the symbols set as in the text (F3, F4, f^pre, f^post).
     fig,ax=canvas(6.2,3.45)
     # One shared encoder with named F4/F3 outputs avoids duplicate long return wires.
     for kind,y,lab in [('pre',.76,'Pre-event'),('post',.53,'Post-event')]:
@@ -55,35 +57,36 @@ def network():
         ax.text(.062,y+.094,lab,ha='center',fontsize=LABEL)
         arrow(ax,[(.111,y),(.148,y)])
     box(ax,.155,.330,.155,.517,'Shared\nConvNeXt-T\nencoder',fs=9.2)
-    box(ax,.365,.660,.275,.187,'Global features\nGAP + LN\nfpre, fpost, |fpost - fpre|',fs=8.6)
-    arrow(ax,[(.316,.758),(.359,.758)])
-    ax.text(.337,.800,'F4',ha='center',fontsize=8.3,color=BLUE)
-    box(ax,.365,.330,.135,.137,'Shared\nprojection',fill='white',fs=8.8)
-    box(ax,.530,.330,.130,.137,'Local\nmatching',edge='#7863a8',fill='#f6f2fb',fs=8.8)
-    box(ax,.690,.330,.140,.137,'Road + global\npooling',edge=TEAL,fill='#ecf8f5',fs=8.8)
-    arrow(ax,[(.316,.399),(.359,.399)])
-    ax.text(.337,.442,'F3',ha='center',fontsize=8.3,color=BLUE)
-    arrow(ax,[(.506,.399),(.524,.399)])
-    arrow(ax,[(.666,.399),(.684,.399)])
-    ax.text(.420,.255,'1 x 1 conv,\nL2 norm',ha='center',fontsize=8.3,color='#526575')
-    ax.text(.600,.255,'3 x 3\nsoft alignment',ha='center',fontsize=8.3,color='#526575')
-    box(ax,.690,.160,.140,.100,'Road mask',edge=TEAL,fill='white',fs=8.8)
-    arrow(ax,[(.760,.266),(.760,.324)],color=TEAL)
-    box(ax,.690,.560,.140,.115,'Concatenate',edge=AMBER,fill='#fff8ed',fs=8.8)
-    arrow(ax,[(.646,.706),(.665,.706),(.665,.618),(.684,.618)])
-    arrow(ax,[(.760,.473),(.760,.554)],color=TEAL)
+    box(ax,.362,.660,.278,.187,'Global features\nGAP + LN\n'
+        r'$\mathbf{f}^{pre}$, $\mathbf{f}^{post}$, $|\mathbf{f}^{post}-\mathbf{f}^{pre}|$',fs=8.6)
+    arrow(ax,[(.316,.758),(.356,.758)])
+    ax.text(.336,.790,r'$\mathbf{F}_4$',ha='center',va='bottom',fontsize=8.6,color=BLUE)
+    box(ax,.362,.330,.130,.137,'Shared\nprojection',fill='white',fs=8.8)
+    box(ax,.520,.330,.125,.137,'Local\nmatching',edge='#7863a8',fill='#f6f2fb',fs=8.8)
+    box(ax,.675,.330,.160,.137,'Road + global\npooling',edge=TEAL,fill='#ecf8f5',fs=8.8)
+    arrow(ax,[(.316,.399),(.356,.399)])
+    ax.text(.336,.431,r'$\mathbf{F}_3$',ha='center',va='bottom',fontsize=8.6,color=BLUE)
+    arrow(ax,[(.498,.399),(.514,.399)])
+    arrow(ax,[(.651,.399),(.669,.399)])
+    ax.text(.427,.305,'1 × 1 conv,\nL2 norm',ha='center',va='top',fontsize=8.3,color='#526575',linespacing=1.25)
+    ax.text(.5825,.305,'3 × 3\nsoft alignment',ha='center',va='top',fontsize=8.3,color='#526575',linespacing=1.25)
+    box(ax,.675,.160,.160,.100,'Road mask',edge=TEAL,fill='white',fs=8.8)
+    arrow(ax,[(.755,.266),(.755,.324)],color=TEAL)
+    box(ax,.675,.560,.160,.115,'Concatenate',edge=AMBER,fill='#fff8ed',fs=8.8)
+    arrow(ax,[(.646,.706),(.660,.706),(.660,.618),(.669,.618)])
+    arrow(ax,[(.755,.473),(.755,.554)],color=TEAL)
     # Put the post head above the fused head so the global and local wires do not cross.
-    box(ax,.865,.710,.110,.097,'Post head',edge=TEAL,fill='#ecf8f5',fs=8.6)
-    ax.text(.751,.794,'fpost',ha='center',va='center',fontsize=8.5,color=BLUE)
-    arrow(ax,[(.646,.758),(.859,.758)])
-    box(ax,.865,.570,.110,.097,'Fused head',edge=TEAL,fill='#ecf8f5',fs=8.6)
-    arrow(ax,[(.836,.618),(.859,.618)])
-    box(ax,.865,.160,.110,.140,'Mean of\nsigmoids',edge=INK,fill='white',fs=8.6)
-    arrow(ax,[(.981,.758),(1.026,.758),(1.026,.230),(.981,.230)])
-    arrow(ax,[(.920,.564),(.920,.306)])
-    ax.text(.920,.120,'p(blocked)',ha='center',fontsize=8.8,color=INK)
-    ax.text(.505,.868,'GLOBAL BRANCH',ha='center',va='bottom',fontsize=TITLE,fontweight='bold',color=BLUE)
-    ax.text(.5975,.488,'LOCAL CHANGE BRANCH',ha='center',va='bottom',fontsize=TITLE,fontweight='bold',color=TEAL)
+    box(ax,.863,.710,.125,.097,'Post head',edge=TEAL,fill='#ecf8f5',fs=8.6)
+    ax.text(.751,.772,r'$\mathbf{f}^{post}$',ha='center',va='bottom',fontsize=8.6,color=BLUE)
+    arrow(ax,[(.646,.758),(.857,.758)])
+    box(ax,.863,.570,.125,.097,'Fused head',edge=TEAL,fill='#ecf8f5',fs=8.6)
+    arrow(ax,[(.841,.618),(.857,.618)])
+    box(ax,.863,.160,.125,.140,'Mean of\nsigmoids',edge=INK,fill='white',fs=8.6)
+    arrow(ax,[(.994,.758),(1.035,.758),(1.035,.230),(.994,.230)])
+    arrow(ax,[(.9255,.564),(.9255,.306)])
+    ax.text(.9255,.135,'p(blocked)',ha='center',va='top',fontsize=8.8,color=INK)
+    ax.text(.501,.868,'GLOBAL BRANCH',ha='center',va='bottom',fontsize=TITLE,fontweight='bold',color=BLUE)
+    ax.text(.5985,.488,'LOCAL CHANGE BRANCH',ha='center',va='bottom',fontsize=TITLE,fontweight='bold',color=TEAL)
     save(fig,'Fig2')
 
 
