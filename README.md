@@ -57,7 +57,10 @@ Run additional seeds separately using `FT_SEED_OFFSET=100` with `FT_NAME_SUFFIX=
 ```bash
 python road_v2/aggregate_seeds.py convnext_post convnext_siamese_v2
 python road_v2/compare_oof.py convnext_post convnext_siamese_v2
+python road_v2/bitemporal_benefit.py
 ```
+
+`bitemporal_benefit.py` reads the seed-averaged out-of-fold scores and reports the practical effect of the pre-event image (passable candidate segments inspected before a given recall, false alarms at the 80% recall threshold, and the post-event head against the single-temporal network).
 
 The selected seed offsets are recorded in `docs/reproduction.md`. Actual training environments are recorded in `docs/tested_environments.json`. CPU analysis and GIS preparation were performed in separate environments from GPU training.
 
@@ -105,11 +108,11 @@ See [DATA_LICENSE.md](DATA_LICENSE.md) for the distinction between third-party d
 |---|---|
 | `fig1_framework.py` | Framework overview (Figure 1) |
 | `fig2_network.py` | Network architecture (Figure 2) |
-| `fig4_dataprep.py` | Dataset preparation workflow |
+| `fig4_dataprep.py` | Dataset preparation workflow (Figure 4) |
 | `fig5_examples.py` | Blocked and clear example segments |
 | `fig67_results.py` | Model comparison (Figure 6; runs `road_v2/paper_results.py`) |
 | `fig7_loro.py` | Leave-one-region-out transfer (Figure 7), with the two panels on one shared region axis |
-| `fig8_screening.py` | Inspection workload curves |
+| `fig8_screening.py` | Inspection workload curves (Figure 8) |
 | `score_fig11.py`, `fig11_probability.py` | Blockage probability map near Anamizu; the scores are saved in `paper_figures/out/fig11_segment_probabilities.csv` |
 
 `requirements-analysis.txt` covers the plotting scripts; `score_fig11.py` also needs the training requirements and the released weights.

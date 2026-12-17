@@ -63,8 +63,8 @@ for name in (pr.PROP_CFG, "convnext_siamese", "convnext_post", "frozen"):
     print(name, {g: round(lo[name][g]["AUROC"], 3) for g in lo[name]})
 regs = list(pr.REGION_EN)
 series = [(lo.get(pr.PROP_CFG), "Proposed network", pr.RED),
-          (lo.get("convnext_siamese"), "Siamese, global fusion", pr.PURPLE),
-          (lo.get("convnext_post"), "ConvNeXt-T fine-tuned, post", pr.ORANGE),
+          (lo.get("convnext_siamese"), "Conventional Siamese network", pr.PURPLE),
+          (lo.get("convnext_post"), "Single-temporal ConvNeXt-T", pr.ORANGE),
           (lo.get("frozen"), "DINOv2-B frozen, road-pooled", pr.BLUE)]
 series = [s for s in series if s[0]]
 n_pos = {g: lo["frozen"][g]["n_pos"] for g in regs}

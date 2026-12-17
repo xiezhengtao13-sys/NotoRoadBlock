@@ -47,23 +47,29 @@ def save(fig,name):
     plt.close(fig)
 
 def workflow():
-    fig,ax=canvas(6.2,2.75)
+    # 2026-12-17: step 2 now shows the stratified sample (candidates plus near and random strata), "slide" is written
+    # "slope failures" as in the text, and the segment count is written 2750 as in the text and Table 2.
+    fig,ax=canvas(6.4,2.95)
     findfont(FontProperties(family='Arial'),fallback_to_default=False)
-    xs=[.025,.275,.525,.775];w=.20
+    w=.21;g=(1-2*.015-4*w)/3;xs=[.015+i*(w+g) for i in range(4)]
     for x,title in zip(xs,['OSM roads','GSI slope failures','GSI orthophotos','DEM deposits']):
-        box(ax,x,.800,w,.130,title,edge=BLUE,fill='#edf4f9',fs=LABEL)
-    specs=[('1  Segment roads','50 m pieces'),('2  Select candidates','5 m buffer\nintersects slide'),('3  Verify visually','Blind review\n+ recheck'),('4  Final dataset','2,750 segments\n671 blocked')]
+        box(ax,x,.825,w,.120,title,edge=BLUE,fill='#edf4f9',fs=LABEL)
+    specs=[('1  Segment roads','50 m pieces'),
+           ('2  Sample segments','Within 5 m of a\nslope failure\n+ near and random'),
+           ('3  Verify visually','Blind review\n+ recheck'),
+           ('4  Final dataset','2750 segments\n671 blocked')]
+    y0,h=.225,.345
     for x,(title,sub) in zip(xs,specs):
-        box(ax,x,.260,w,.280,'',edge=TEAL,fill='#ecf8f5')
-        ax.text(x+w/2,.474,title,ha='center',va='center',fontsize=LABEL,color=INK)
-        ax.text(x+w/2,.352,sub,ha='center',va='center',fontsize=LABEL,color=INK,linespacing=1.25)
-    for a,b in zip(xs[:-1],xs[1:]):arrow(ax,[(a+w+.008,.400),(b-.008,.400)])
-    for x in (.125,.375,.625):arrow(ax,[(x,.794),(x,.546)],color=BLUE)
-    arrow(ax,[(.875,.794),(.875,.650),(.690,.650),(.690,.547)],color='#7863a8')
-    ax.text(.785,.687,'Recheck selection',ha='center',fontsize=8.6,color='#7863a8')
-    ax.text(.50,.10,'Road-centred patches  |  Verified labels  |  Masks  |  Spatial folds',ha='center',fontsize=LABEL,color=INK)
+        box(ax,x,y0,w,h,'',edge=TEAL,fill='#ecf8f5')
+        ax.text(x+w/2,y0+h-.062,title,ha='center',va='center',fontsize=LABEL,color=INK)
+        ax.text(x+w/2,y0+h/2-.040,sub,ha='center',va='center',fontsize=LABEL,color=INK,linespacing=1.25)
+    for a,b in zip(xs[:-1],xs[1:]):arrow(ax,[(a+w+.008,y0+h/2),(b-.008,y0+h/2)])
+    for x in xs[:3]:arrow(ax,[(x+w/2,.819),(x+w/2,y0+h+.006)],color=BLUE)
+    cx=xs[3]+w/2;tx=xs[2]+w*.82
+    arrow(ax,[(cx,.819),(cx,.690),(tx,.690),(tx,y0+h+.007)],color='#7863a8')
+    ax.text((cx+tx)/2,.722,'Recheck selection',ha='center',fontsize=8.6,color='#7863a8')
+    ax.text(.50,.095,'Road-centred patches  |  Verified labels  |  Masks  |  Spatial folds',ha='center',fontsize=LABEL,color=INK)
     save(fig,'Fig4')
-
 
 if __name__ == '__main__':
     workflow(); print('saved Fig4')

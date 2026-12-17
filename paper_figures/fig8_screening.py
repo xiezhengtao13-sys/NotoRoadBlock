@@ -19,7 +19,7 @@ plt.rcParams.update({'font.size': 9, 'axes.labelsize': 9, 'xtick.labelsize': 8.5
                      'legend.fontsize': 8.5})
 src = 'verified'
 curves = [(pr.oof(pr.PROP_CFG, src), 'Proposed network', pr.RED, '-'),
-          (pr.oof('convnext_post', src), 'ConvNeXt-T fine-tuned, post', pr.ORANGE, '--')]
+          (pr.oof('convnext_post', src), 'Single-temporal ConvNeXt-T', pr.ORANGE, '--')]
 fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.85))
 prev = None
 for d, name, col, ls in curves:

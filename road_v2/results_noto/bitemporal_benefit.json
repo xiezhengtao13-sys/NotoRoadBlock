@@ -1,0 +1,236 @@
+{
+ "candidates": {
+  "blocked": 671,
+  "passable": 146
+ },
+ "passable_candidates_inspected": {
+  "80%": {
+   "seed_mean": {
+    "proposed": 34,
+    "single_temporal": 37,
+    "difference": -3,
+    "ci": [
+     -17.0,
+     7.0
+    ]
+   },
+   "first_seed": {
+    "proposed": 41,
+    "single_temporal": 49,
+    "difference": -8,
+    "ci": [
+     -23.025,
+     11.025
+    ]
+   }
+  },
+  "90%": {
+   "seed_mean": {
+    "proposed": 64,
+    "single_temporal": 69,
+    "difference": -5,
+    "ci": [
+     -21.0,
+     5.0
+    ]
+   },
+   "first_seed": {
+    "proposed": 68,
+    "single_temporal": 78,
+    "difference": -10,
+    "ci": [
+     -29.0,
+     9.0
+    ]
+   }
+  },
+  "95%": {
+   "seed_mean": {
+    "proposed": 87,
+    "single_temporal": 103,
+    "difference": -16,
+    "ci": [
+     -33.0,
+     3.0
+    ]
+   },
+   "first_seed": {
+    "proposed": 102,
+    "single_temporal": 109,
+    "difference": -7,
+    "ci": [
+     -28.0,
+     5.0
+    ]
+   }
+  }
+ },
+ "negatives_above_80pct_threshold": {
+  "seed_mean": {
+   "proposed": {
+    "threshold": 0.592,
+    "candidate": 34,
+    "near": 41,
+    "random": 22
+   },
+   "single_temporal": {
+    "threshold": 0.619,
+    "candidate": 37,
+    "near": 48,
+    "random": 19
+   },
+   "near_slope_failures_difference": {
+    "proposed": 75,
+    "single_temporal": 85,
+    "difference": -10,
+    "ci": [
+     -34.0,
+     8.0
+    ]
+   }
+  },
+  "first_seed": {
+   "proposed": {
+    "threshold": 0.628,
+    "candidate": 41,
+    "near": 43,
+    "random": 25
+   },
+   "single_temporal": {
+    "threshold": 0.589,
+    "candidate": 49,
+    "near": 54,
+    "random": 29
+   },
+   "near_slope_failures_difference": {
+    "proposed": 84,
+    "single_temporal": 103,
+    "difference": -19,
+    "ci": [
+     -44.025,
+     11.0
+    ]
+   }
+  }
+ },
+ "post_head_vs_single_temporal": {
+  "seed_mean": {
+   "AUROC": {
+    "post_head": 0.9614,
+    "gain": 0.0046,
+    "ci": [
+     0.0004,
+     0.0088
+    ]
+   },
+   "AUPRC": {
+    "post_head": 0.9009,
+    "gain": 0.0063,
+    "ci": [
+     -0.0021,
+     0.0142
+    ]
+   },
+   "AUROC_candidate_clear": {
+    "post_head": 0.8682,
+    "gain": 0.0134,
+    "ci": [
+     -0.0011,
+     0.0283
+    ]
+   }
+  },
+  "first_seed": {
+   "AUROC": {
+    "post_head": 0.9553,
+    "gain": 0.0073,
+    "ci": [
+     -0.0003,
+     0.0156
+    ]
+   },
+   "AUPRC": {
+    "post_head": 0.8876,
+    "gain": 0.0048,
+    "ci": [
+     -0.0082,
+     0.0166
+    ]
+   },
+   "AUROC_candidate_clear": {
+    "post_head": 0.8518,
+    "gain": 0.0196,
+    "ci": [
+     -0.0076,
+     0.0445
+    ]
+   }
+  }
+ },
+ "gain_by_pre_event_year": {
+  "2022": {
+   "segments": 537,
+   "blocked": 87,
+   "passable_candidates": 25,
+   "all": {
+    "gain": 0.0031,
+    "ci": [
+     -0.0039,
+     0.0105
+    ]
+   },
+   "candidate": {
+    "gain": -0.0005,
+    "ci": [
+     -0.0389,
+     0.0316
+    ]
+   }
+  },
+  "2021": {
+   "segments": 556,
+   "blocked": 137,
+   "passable_candidates": 22,
+   "all": {
+    "gain": 0.0126,
+    "ci": [
+     0.0013,
+     0.0321
+    ]
+   },
+   "candidate": {
+    "gain": 0.0249,
+    "ci": [
+     -0.0175,
+     0.0825
+    ]
+   }
+  },
+  "2020": {
+   "segments": 1577,
+   "blocked": 447,
+   "passable_candidates": 99,
+   "all": {
+    "gain": 0.0089,
+    "ci": [
+     0.0027,
+     0.0155
+    ]
+   },
+   "candidate": {
+    "gain": 0.0215,
+    "ci": [
+     0.0014,
+     0.0436
+    ]
+   }
+  },
+  "2010 or 2014": {
+   "segments": 80,
+   "blocked": 0,
+   "passable_candidates": 0,
+   "all": null,
+   "candidate": null
+  }
+ }
+}

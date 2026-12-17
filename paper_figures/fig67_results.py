@@ -1,6 +1,9 @@
-"""Figures 6 (model comparison) and 7 (leave-one-region-out) redrawn at the printed width (2026-11-25).
+"""Figure 6 (model comparison) redrawn at the printed width (2026-11-25).
 
-Runs repo/road_v2/paper_results.py fig_models and fig_loro unchanged, except that the canvas is 6.3 in wide instead
+2026-12-17: draws Figure 6 only (Figure 7 is drawn by fig7_loro.py), and names the conventional Siamese network as
+in the text.
+
+Runs road_v2/paper_results.py fig_models unchanged, except that the canvas is 6.3 in wide instead
 of 7.2 in, so their 8-9 pt text is printed at 8-9 pt rather than scaled to 7 pt. Reads only saved results CSV/JSON.
 """
 import shutil, sys
@@ -19,6 +22,9 @@ TMP = HERE / 'out' / 'paper_results_tmp'
 pr.PAPER = TMP
 _subplots = plt.subplots
 plt.subplots = lambda *a, **k: _subplots(*a, **{**k, 'figsize': (6.3, k['figsize'][1])} if 'figsize' in k else k)
+_old_global = pr.GLOBAL
+pr.GLOBAL = 'Conventional Siamese, global fusion, pre + post'
+pr.FT = [(k, pr.GLOBAL if v == _old_global else v) for k, v in pr.FT]
 src = 'verified'
 rows, fz = pr.collect(src)
 # fig_models: at 6.3 in the three-column legend no longer fits, so it is set in two columns with a taller canvas
@@ -29,8 +35,8 @@ for x, y in (("figsize=(7.2, 4.5)", "figsize=(6.3, 4.95)"), ("ncol=3", "ncol=2")
     assert x in code, x
     code = code.replace(x, y)
 exec(code, pr.__dict__)
-outs = [pr.fig_models(rows, src), pr.fig_loro(src, pr.loro_numbers(src, fz))]
-for o, name in zip(outs, ('Fig6', 'Fig7')):
+outs = [pr.fig_models(rows, src)]
+for o, name in zip(outs, ('Fig6',)):
     o = Path(o)
     pdf = o.with_suffix('.pdf')
     shutil.copy(pdf if pdf.exists() else o, HERE / 'out' / (name + (pdf.suffix if pdf.exists() else o.suffix)))
