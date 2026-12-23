@@ -1,5 +1,5 @@
-"""Blockage probability of every 50 m road segment in the Figure 11 extent near Anamizu (advisor comment, 2026-11-23:
-show the network output as probability colours instead of the binary annotation).
+"""Blockage probability of every 50 m road segment in the Figure 11 extent near Anamizu (the
+network output shown as probability colours in Figure 11).
 
 Segments sampled for NotoRoadBlock keep their out-of-fold probability from the spatially blocked cross-validation
 (the network never saw them in training). All other segments are scored with the released network trained on all

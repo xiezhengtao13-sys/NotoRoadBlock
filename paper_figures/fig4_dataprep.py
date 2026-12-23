@@ -1,75 +1,97 @@
-"""Figure 4 (dataset preparation) redrawn at the printed width (2026-11-25), from draw_diagrams.py workflow()."""
+"""Figure 4 (dataset preparation), 2026-12-23: the four steps shown with the data themselves.
 
-from pathlib import Path
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
-from matplotlib.transforms import Bbox
-from matplotlib.font_manager import FontProperties, findfont
-from PIL import Image
-import numpy as np
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'road_v2'))
-from paper_plot_style import apply_fonts, TITLE, LABEL, SMALL
+(a), (b) one 3 km window of the study area: OSM roads and GSI slope-failure polygons, then the sampled segments by stratum;
+(c) the patches shown to the interpreter, noto_00999 (blocked) and noto_00796 (clear); (d) one square per 25 segments.
+"""
+import csv, json
+from matplotlib.collections import LineCollection, PolyCollection
+from matplotlib.patches import Circle
+from figstyle import *
 
-OUT = Path(__file__).resolve().parent / "out"; OUT.mkdir(exist_ok=True)
-DS = Path(__file__).resolve().parent.parent / "road_v2" / "dataset_noto2024_v0"
-apply_fonts()
-INK, BLUE, TEAL, AMBER = "#142b3b", "#326d9a", "#278b80", "#c68937"
+STRATA = {'candidate': '#7b5ea7', 'near': '#278b80', 'random': '#d9a400'}   # strata, not labels
+ORANGE = '#f0a23c'
 
-def box(ax,x,y,w,h,text,edge=BLUE,fill="#edf4f9",fs=LABEL):
-    ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle="round,pad=0.006,rounding_size=0.012",fc=fill,ec=edge,lw=.85))
-    ax.text(x+w/2,y+h/2,text,ha="center",va="center",fontsize=fs,color=INK,linespacing=1.4)
 
-def arrow(ax, pts, color=INK):
-    if len(pts)>2: ax.plot(*np.array(pts[:-1]).T,color=color,lw=.9,clip_on=False)
-    ax.add_patch(FancyArrowPatch(pts[-2],pts[-1],arrowstyle="-|>",mutation_scale=9,lw=.9,color=color,shrinkA=0,shrinkB=1,clip_on=False))
+def rings(path):
+    for f in json.loads(path.read_text(encoding='utf-8-sig'))['features']:
+        g = f.get('geometry')
+        if g:
+            for p in (g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]):
+                yield np.asarray(p[0], float)[:, :2]
 
-def canvas(w,h):
-    fig=plt.figure(figsize=(w,h));ax=fig.add_axes([0,0,1,1]);ax.set(xlim=(0,1),ylim=(0,1));ax.axis('off');return fig,ax
 
-def save(fig,name):
-    OUT.mkdir(parents=True,exist_ok=True)
-    # The full-canvas axes enlarge bbox_inches='tight' with empty margins. Crop
-    # to the actual diagram artists, including the inset orthophotos and wires.
-    fig.canvas.draw()
-    renderer=fig.canvas.get_renderer()
-    bounds=[]
-    for ax in fig.axes:
-        for artist in [*ax.texts,*ax.patches,*ax.lines,*ax.images]:
-            if artist.get_visible():
-                bounds.append(artist.get_window_extent(renderer))
-    content=Bbox.union(bounds).transformed(fig.dpi_scale_trans.inverted())
-    crop=Bbox.from_extents(content.x0-.035,content.y0-.035,
-                           content.x1+.035,content.y1+.035)
-    for ext in ('png','pdf','svg'): fig.savefig(OUT/f'{name}.{ext}',dpi=400,facecolor='white',bbox_inches=crop)
-    plt.close(fig)
+def load():
+    roads = [np.asarray(f['geometry']['coordinates'], float) for f in json.loads((EXT / 'osm/noto2024_roads.geojson').read_text(encoding='utf-8'))['features']]
+    slides = [r for p in sorted((EXT / 'gsi_noto').glob('noto_*/hokai*.geojson')) for r in rings(p)]
+    samples = [(f['properties']['sample_id'], np.asarray(f['geometry']['coordinates'], float)) for f in json.loads((DS / 'samples.geojson').read_text(encoding='utf-8'))['features']]
+    kind = {r['sample_id']: r['sample_type'] for r in csv.DictReader(open(DS / 'samples.csv', encoding='utf-8-sig'))}
+    return roads, slides, [(kind[i], c) for i, c in samples]
 
-def workflow():
-    # 2026-12-17: step 2 now shows the stratified sample (candidates plus near and random strata), "slide" is written
-    # "slope failures" as in the text, and the segment count is written 2750 as in the text and Table 2.
-    fig,ax=canvas(6.4,2.95)
-    findfont(FontProperties(family='Arial'),fallback_to_default=False)
-    w=.21;g=(1-2*.015-4*w)/3;xs=[.015+i*(w+g) for i in range(4)]
-    for x,title in zip(xs,['OSM roads','GSI slope failures','GSI orthophotos','DEM deposits']):
-        box(ax,x,.825,w,.120,title,edge=BLUE,fill='#edf4f9',fs=LABEL)
-    specs=[('1  Segment roads','50 m pieces'),
-           ('2  Sample segments','Within 5 m of a\nslope failure\n+ near and random'),
-           ('3  Verify visually','Blind review\n+ recheck'),
-           ('4  Final dataset','2750 segments\n671 blocked')]
-    y0,h=.225,.345
-    for x,(title,sub) in zip(xs,specs):
-        box(ax,x,y0,w,h,'',edge=TEAL,fill='#ecf8f5')
-        ax.text(x+w/2,y0+h-.062,title,ha='center',va='center',fontsize=LABEL,color=INK)
-        ax.text(x+w/2,y0+h/2-.040,sub,ha='center',va='center',fontsize=LABEL,color=INK,linespacing=1.25)
-    for a,b in zip(xs[:-1],xs[1:]):arrow(ax,[(a+w+.008,y0+h/2),(b-.008,y0+h/2)])
-    for x in xs[:3]:arrow(ax,[(x+w/2,.819),(x+w/2,y0+h+.006)],color=BLUE)
-    cx=xs[3]+w/2;tx=xs[2]+w*.82
-    arrow(ax,[(cx,.819),(cx,.690),(tx,.690),(tx,y0+h+.007)],color='#7863a8')
-    ax.text((cx+tx)/2,.722,'Recheck selection',ha='center',fontsize=8.6,color='#7863a8')
-    ax.text(.50,.095,'Road-centred patches  |  Verified labels  |  Masks  |  Spatial folds',ha='center',fontsize=LABEL,color=INK)
-    save(fig,'Fig4')
 
-if __name__ == '__main__':
-    workflow(); print('saved Fig4')
+def main():
+    roads, slides, samples = load()
+    lon, lat, half = 136.90, 37.332, 1.5                        # window centre, half side in km
+    km = np.array([111.32 * np.cos(np.radians(lat)), 110.99])
+    H, S, y0 = 1.98, 1.58, .06
+    M = 1.04                                                    # map height; the key stands below it
+    fig, ax = canvas(H)
+    xs = [.03, 1.89, 3.75, 5.90]
+    for x, l, t in zip(xs, 'abcd', ['Public maps', 'Stratified sample', 'Blind verification', 'Final labels']):
+        head(ax, x, H - .20, l, t)
+
+    def window(x):
+        ax.add_patch(Rectangle((x, y0 + S - M), S, M, fc='#f3f5f7', ec='none', zorder=1))
+        clip = Rectangle((x, y0 + S - M), S, M, transform=ax.transData)
+        return clip, lambda c: (np.asarray(c) - [lon, lat]) * km / (2 * half) * S + [x + S / 2, y0 + S - M / 2]
+
+    window_cache = {x: window(x) for x in xs[:2]}
+
+    def lines(x, cs, col, lw, z, **k):
+        clip, to = window_cache[x]
+        lc = LineCollection([to(c) for c in cs], colors=col, linewidths=lw, zorder=z, **k); ax.add_collection(lc); lc.set_clip_path(clip)
+
+    def key(x, items):                                          # legend below the map
+        for i, (name, col, lw) in enumerate(items):
+            y = y0 + S - M - .13 - .16 * i
+            ax.plot([x + .02, x + .20], [y, y], color=col, lw=lw, solid_capstyle='butt')
+            ax.text(x + .27, y - .005, name, fontsize=TEXT, color=INK, va='center')
+
+    clip, to = window_cache[xs[0]]
+    pc = PolyCollection([to(r) for r in slides], facecolors=ORANGE, edgecolors='#d9822b', linewidths=.4, zorder=2); ax.add_collection(pc); pc.set_clip_path(clip)
+    lines(xs[0], roads, '#5b6770', .9, 3)
+    key(xs[0], [('Road', '#5b6770', 1.2), ('Slope failure', ORANGE, 5)])
+    lines(xs[1], roads, '#c3cad0', .7, 2)
+    for k in ('random', 'near', 'candidate'):
+        lines(xs[1], [c for s, c in samples if s == k], STRATA[k], 2.6, 4, capstyle='round')
+    key(xs[1], [(k.capitalize(), STRATA[k], 2.6) for k in STRATA])
+
+    # (c) the three patches of a blocked and of a clear segment
+    c, g = .54, .04; x0 = xs[2] + .19
+    for i, (sid, lab, col) in enumerate((('noto_00999', 'Blocked', RED), ('noto_00796', 'Clear', BLUE))):
+        y = y0 + (1 - i) * (c + g + .02)
+        for j, kind in enumerate(('pre', 'post', 'post_apr')):
+            picture(ax, chip(sid, kind), x0 + j * (c + g), y, c, c, edge='none', lw=0)
+        ax.text(xs[2] + .09, y + c / 2, lab, rotation=90, fontsize=TEXT, color=col, ha='center', va='center')
+    for j, t in enumerate(('Pre', 'Post', 'Later')):
+        ax.text(x0 + j * (c + g) + c / 2, y0 + 2 * c + g + .07, t, fontsize=TEXT, color=MUTED, ha='center')
+    xc = x0 + 3 * c + 2 * g
+
+    # (d) one square per 25 segments: 27 blocked, 83 clear
+    lab = [int(r['label']) for r in csv.DictReader(open(DS / 'labels_verified.csv', encoding='utf-8-sig'))]
+    nb, nc = lab.count(1), lab.count(0); assert (nb, nc) == (671, 2079)
+    xd, sq, cols = xs[3], .094, 11
+    total, blocked = round((nb + nc) / 25), round(nb / 25)
+    for i in range(total):
+        r, q = divmod(i, cols)
+        ax.add_patch(Rectangle((xd + q * (sq + .012), y0 + S - (r + 1) * (sq + .012) + .012), sq, sq, fc=RED if i < blocked else BLUE, ec='none', zorder=3))
+    for y, n, t, col in ((y0 + .24, nb, 'blocked', RED), (y0 + .06, nc, 'clear', BLUE)):
+        ax.text(xd + .42, y, str(n), fontsize=HEAD, fontweight='bold', color=col, ha='right', va='center')
+        ax.text(xd + .49, y, t, fontsize=TEXT, color=INK, va='center')
+    ym = y0 + S - M / 2
+    for a, b in ((xs[0] + S, xs[1]), (xs[1] + S, xs[2]), (xc, xs[3])):
+        arrow(ax, (a + .05, ym), (b - .05, ym), lw=1.4, scale=11)
+    framed(ax, top=.05, bottom=.09); save(fig, 'Fig4')
+
+
+if __name__ == "__main__":
+    main()

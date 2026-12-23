@@ -242,16 +242,16 @@
     }
   ],
   "manuscript_figures": {
-    "1": "framework overview: paper_revision/nh_figures.py",
-    "2": "network architecture: paper_revision/draw_diagrams.py (fig_network)",
-    "3": "study area: paper_revision/nh_figures.py --map (paper_figures.fig_study_area)",
-    "4": "dataset preparation: paper_revision/draw_diagrams.py (fig_dataprep)",
-    "5": "dataset examples (data_examples): paper_revision/update_examples.py",
-    "6": "model comparison: paper_results.py (fig4_models_verified)",
-    "7": "leave-one-region-out test: paper_results.py (fig5_loro_verified)",
-    "8": "screening: paper_results.py (fig6_screening_verified)",
-    "9": "cross-validation examples (qualitative_examples): paper_results.py (fig7_examples_verified)",
-    "10": "Hokkaido test-set examples (hokkaido_examples): paper_hokkaido_examples.py",
-    "11": "landscape context (landscape): paper_revision/draw_landscape.py"
+    "1": "framework overview: paper_figures/fig1_framework.py",
+    "2": "network architecture: paper_figures/fig2_network.py",
+    "3": "study area: paper_figures/fig3_area.py",
+    "4": "dataset preparation: paper_figures/fig4_dataprep.py",
+    "5": "dataset examples (data_examples): paper_figures/fig5_examples.py",
+    "6": "model comparison: paper_figures/fig6_models.py",
+    "7": "leave-one-region-out test: paper_figures/fig7_loro.py",
+    "8": "inspection workload: paper_figures/fig8_screening.py",
+    "9": "cross-validation examples (qualitative_examples): paper_figures/fig9_10_errors.py",
+    "10": "Hokkaido test-set examples (hokkaido_examples): paper_figures/fig9_10_errors.py",
+    "11": "blockage probability map: paper_figures/score_fig11.py, paper_figures/fig11_probability.py"
   }
 }

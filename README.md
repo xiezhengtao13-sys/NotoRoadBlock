@@ -108,12 +108,18 @@ See [DATA_LICENSE.md](DATA_LICENSE.md) for the distinction between third-party d
 |---|---|
 | `fig1_framework.py` | Framework overview (Figure 1) |
 | `fig2_network.py` | Network architecture (Figure 2) |
-| `fig4_dataprep.py` | Dataset preparation workflow (Figure 4) |
-| `fig5_examples.py` | Blocked and clear example segments |
-| `fig67_results.py` | Model comparison (Figure 6; runs `road_v2/paper_results.py`) |
-| `fig7_loro.py` | Leave-one-region-out transfer (Figure 7), with the two panels on one shared region axis |
+| `fig3_area.py` | Study area (Figure 3) |
+| `fig4_dataprep.py` | Dataset preparation (Figure 4) |
+| `fig5_examples.py` | Blocked and clear example segments (Figure 5) |
+| `fig6_models.py` | Model comparison (Figure 6) |
+| `fig7_loro.py` | Leave-one-region-out transfer (Figure 7) |
 | `fig8_screening.py` | Inspection workload curves (Figure 8) |
-| `score_fig11.py`, `fig11_probability.py` | Blockage probability map near Anamizu; the scores are saved in `paper_figures/out/fig11_segment_probabilities.csv` |
+| `fig9_10_errors.py` | Detections, false alarms and misses in NotoRoadBlock and in the Hokkaido test set (Figures 9 and 10) |
+| `score_fig11.py`, `fig11_probability.py` | Blockage probability map near Anamizu (Figure 11); the scores are saved in `paper_figures/out/fig11_segment_probabilities.csv` |
+
+`figstyle.py` holds the shared typeface, colours and drawing helpers, and `results_io.py` loads the saved results.
+
+Inputs: Figures 6–8 need only the saved results. Figures 2, 5, 9 and 10, and parts of Figures 1 and 4, need the image chips and masks ([Restore model inputs](#restore-model-inputs)). Figures 1, 3 and 11 download GSI map tiles on the first run. Figures 3 and 4 also need the OSM roads and GSI polygons listed in [the source list](docs/data_sources.md), in `road_v2/external/` or in the folder given by the environment variable `NOTO_EXTERNAL`. All figures use Arial.
 
 `requirements-analysis.txt` covers the plotting scripts; `score_fig11.py` also needs the training requirements and the released weights.
 

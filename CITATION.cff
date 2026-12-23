@@ -3,14 +3,14 @@ message: "If you use the NotoRoadBlock dataset or code, please cite it as below.
 title: "NotoRoadBlock: road-blockage dataset and segment-based Siamese change detection code for the 2024 Noto Peninsula earthquake"
 type: software
 authors:
-  - family-names: Gu
-    given-names: Jiancheng
   - family-names: Xie
     given-names: Zhengtao
   - family-names: Dang
     given-names: Ji
   - family-names: He
     given-names: Xinhao
+  - family-names: Gu
+    given-names: Jiancheng
 version: "1.0"
 date-released: "2026-10-31"
 repository-code: "https://github.com/xiezhengtao13-sys/NotoRoadBlock"

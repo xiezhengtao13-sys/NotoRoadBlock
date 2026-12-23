@@ -1,9 +1,9 @@
 """Figure 11 with network output: each 50 m road segment coloured by its predicted blockage probability
-(advisor comment, 2026-11-23: no binary display; the higher the probability, the redder the segment).
+(the higher the probability, the redder the segment).
 
 Same extent, layers and close-up as road_v2/paper_revision/draw_landscape.py. Probabilities come from
-analysis/out/fig11_segment_probabilities.csv (score_fig11.py). Tiles are read from ../tile_cache or fetched from GSI.
-Writes paper_figures/out/Fig11.pdf and Fig11.jpg
+paper_figures/out/fig11_segment_probabilities.csv (score_fig11.py). Tiles are read from paper_figures/tile_cache or fetched from GSI.
+Writes paper_figures/out/Fig11.pdf and Fig11.png
 """
 import csv, io, json, math, time, urllib.request
 from pathlib import Path
@@ -76,45 +76,42 @@ close_origin = np.rint(2 * np.array([x0 + zx, y0 + zy])).astype(int)
 close_size = (round(2 * zoom_w), round(2 * zoom_h))
 closeup = compose(LAYERS[1], 18, close_origin, close_size)
 
-fig, axes = plt.subplots(2, 2, figsize=(6.3, 5.55), facecolor='white')
-titles = ['(a) Pre-event, 2020', '(b) Post-event, 11 January 2024',
-          '(c) Predicted blockage probability', '(d) Post-event close-up']
-for n, (ax, title) in enumerate(zip(axes.flat, titles)):
-    img = images[0 if n == 0 else 1] if n < 3 else closeup
-    ax.imshow(img); w, h = img.size
-    ax.set(xlim=(0, w), ylim=(h, 0)); ax.set_xticks([]); ax.set_yticks([])
-    ax.set_title(title, loc='left', fontsize=9.5, fontweight='bold', pad=5)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-    scale = gsd if n < 3 else gsd / 2; bar_m = 100 if n < 3 else 20
-    ax.plot([w * .055, w * .055 + bar_m / scale], [h * .94] * 2, color='white', lw=3)
-    ax.text(w * .055 + bar_m / scale / 2, h * .91, f'{bar_m} m', color='white', ha='center', fontsize=8.5,
-            path_effects=[pe.withStroke(linewidth=2, foreground='black')])
-    ax.text(w * .96, h * .08, 'N', color='white', ha='center', fontsize=9,
-            path_effects=[pe.withStroke(linewidth=2, foreground='black')])
+from figstyle import *  # noqa: E402
 
-ax = axes[1, 0]
-lw_pt = CORRIDOR_W_M / gsd * (ax.get_window_extent().width / width) * 72 / fig.dpi
+g, cbar = .10, .42
+pw = (W - g) / 2; ph = pw * height / width
+H = 2 * ph + 2 * .27 + .06 + cbar
+fig = plt.figure(figsize=(W, H), facecolor='white')
+halo = lambda n: [pe.withStroke(linewidth=n, foreground='#222222')]
+axes = []
+for n, title in enumerate(['Pre-event', 'Post-event', 'Blockage probability', 'Close-up']):
+    x, y = (n % 2) * (pw + g), H - .27 - ph - (n // 2) * (ph + .27 + .06)
+    ax = fig.add_axes([x / W, y / H, pw / W, ph / H]); axes.append(ax)
+    img = images[0 if n == 0 else 1] if n < 3 else closeup
+    ax.imshow(img, aspect='auto'); w, h = img.size
+    ax.set(xlim=(0, w), ylim=(h, 0)); ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    fig.text(x / W, (y + ph + .08) / H, f'({"abcd"[n]})', fontsize=HEAD, fontweight='bold', color=INK)
+    fig.text((x + .25) / W, (y + ph + .08) / H, title, fontsize=HEAD, color=INK)
+    if n in (0, 3):                                           # (a)-(c) share one extent and one scale
+        scale, bar_m = (gsd, 200) if n == 0 else (gsd / 2, 20)
+        ax.plot([w * .05, w * .05 + bar_m / scale], [h * .93] * 2, color='white', lw=2.6, solid_capstyle='butt', path_effects=halo(4))
+        ax.text(w * .05 + bar_m / scale / 2, h * .895, f'{bar_m} m', color='white', ha='center', fontsize=TEXT, path_effects=halo(2))
+    if n == 0:
+        ax.annotate('N', xy=(w * .955, h * .055), xytext=(w * .955, h * .20), color='white', ha='center', va='center', fontsize=HEAD, fontweight='bold',
+                    arrowprops=dict(arrowstyle='-|>', color='white', lw=1.3), path_effects=halo(2))
+ax = axes[2]
+lw_pt = CORRIDOR_W_M / gsd * pw / width * 72
 norm = Normalize(0, 1)
-lc = LineCollection([segs[i] for i in order], cmap=CMAP, norm=norm, linewidths=max(lw_pt, 2.2),
-                    capstyle='butt', path_effects=[pe.Stroke(linewidth=max(lw_pt, 2.2) + 1.2, foreground='#1a1a1a'), pe.Normal()])
-lc.set_array(np.asarray(probs)[order])
-ax.add_collection(lc)
-ax.add_patch(Rectangle((zx, zy), zoom_w, zoom_h, fill=False, edgecolor='white', linewidth=1, linestyle='--',
-                       path_effects=[pe.withStroke(linewidth=2, foreground='#333333')]))
-ax.text(zx, zy - 9, 'Detail in (d)', color='white', fontsize=8.5, path_effects=[pe.withStroke(linewidth=2, foreground='#333333')])
-fig.subplots_adjust(left=.005, right=.995, top=.96, bottom=.20, hspace=.16, wspace=.035)
-for overview_y, detail_y in ((zy, 0), (zy + zoom_h, close_size[1])):
-    fig.add_artist(ConnectionPatch(xyA=(zx + zoom_w, overview_y), xyB=(0, detail_y), coordsA='data', coordsB='data',
-                                   axesA=axes[1, 0], axesB=axes[1, 1], color='white', linewidth=1, linestyle=(0, (4, 3)),
-                                   clip_on=False, zorder=5, path_effects=[pe.withStroke(linewidth=2, foreground='#333333')]))
-pos = axes[1, 0].get_position()
-cax = fig.add_axes([pos.x0 + .03, .09, pos.width - .06, .018])
-cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=CMAP), cax=cax, orientation='horizontal')
-cb.set_label('Predicted blockage probability', fontsize=8.5)
-cb.ax.tick_params(labelsize=8.5)
-fig.text(.51, .09, 'Imagery: GSI aerial photographs,\nprocessed by the authors.\nRoads: © OpenStreetMap contributors\n(ODbL).',
-         fontsize=8.2, color='#4a5560', va='center')
-fig.savefig(FIGS / 'Fig11.pdf', dpi=300)
-fig.savefig(FIGS / 'Fig11.jpg', dpi=300, pil_kwargs={'quality': 92})
-print('saved Fig11; segments', len(segs), 'line width pt', round(lw_pt, 2))
+lc = LineCollection([segs[i] for i in order], cmap=PROB, norm=norm, linewidths=max(lw_pt, 2.2), capstyle='butt',
+                    path_effects=[pe.Stroke(linewidth=max(lw_pt, 2.2) + 1.2, foreground='#1a1a1a'), pe.Normal()])
+lc.set_array(np.asarray(probs)[order]); ax.add_collection(lc)
+ax.add_patch(Rectangle((zx, zy), zoom_w, zoom_h, fill=False, edgecolor='white', linewidth=1.3, path_effects=halo(2.4)))
+for oy, dy in ((zy, 0), (zy + zoom_h, close_size[1])):
+    fig.add_artist(ConnectionPatch(xyA=(zx + zoom_w, oy), xyB=(0, dy), coordsA='data', coordsB='data', axesA=axes[2], axesB=axes[3],
+                                   color='white', linewidth=1, clip_on=False, zorder=5, path_effects=halo(2)))
+cax = fig.add_axes([.12 / W, .25 / H, (pw - .24) / W, .09 / H])
+cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=PROB), cax=cax, orientation='horizontal', ticks=[0, .5, 1])
+cb.ax.set_xticklabels(['0', '0.5', '1']); cb.ax.tick_params(labelsize=TEXT, length=2, color=LINE); cb.outline.set_visible(False)
+save(fig, 'Fig11'); print('segments', len(segs), 'line width pt', round(lw_pt, 2))

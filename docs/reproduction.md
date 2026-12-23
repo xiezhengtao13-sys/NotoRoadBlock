@@ -60,16 +60,23 @@ python road_v2/compare_oof.py convnext_post convnext_siamese_v2 --ref convnext_p
 
 The second command recomputes block-bootstrap comparisons and can take several minutes. To regenerate the result tables and figures, restore all final-subset image chips and masks, create `paper_buildings/figures`, then run `python road_v2/paper_results.py --labels verified`. Tables are written to `paper_buildings/tables` and figures to `paper_buildings/figures`.
 
-| Figure | Content | Script |
-|---|---|---|
-| 1 | Framework overview | `paper_revision/nh_figures.py` |
-| 2 | Network architecture | `paper_revision/draw_diagrams.py` |
-| 3 | Study area | `paper_revision/nh_figures.py --map` (map of `paper_figures.py`) |
-| 4 | Dataset preparation | `paper_revision/draw_diagrams.py` |
-| 5 | Dataset examples | `paper_revision/update_examples.py` |
-| 6–9 | Model comparison, leave-one-region-out test, screening, cross-validation examples | `paper_results.py --labels verified` |
-| 10 | Hokkaido test-set examples | `paper_hokkaido_examples.py` |
-| 11 | Landscape context near Anamizu | `paper_revision/draw_landscape.py` |
+The manuscript figures are drawn by the scripts in `paper_figures/`; the README lists them with their inputs. The scripts in `road_v2/` below drew earlier versions of the figures and are kept for reference.
+
+| Figure | Content | Script of the manuscript figure | Earlier version (`road_v2/`) |
+|---|---|---|---|
+| 1 | Framework overview | `fig1_framework.py` | `paper_revision/nh_figures.py` |
+| 2 | Network architecture | `fig2_network.py` | `paper_revision/draw_diagrams.py` |
+| 3 | Study area | `fig3_area.py` | `paper_revision/nh_figures.py --map` |
+| 4 | Dataset preparation | `fig4_dataprep.py` | `paper_revision/draw_diagrams.py` |
+| 5 | Dataset examples | `fig5_examples.py` | `paper_revision/update_examples.py` |
+| 6 | Model comparison | `fig6_models.py` | `paper_results.py --labels verified` |
+| 7 | Leave-one-region-out test | `fig7_loro.py` | `paper_results.py --labels verified` |
+| 8 | Inspection workload | `fig8_screening.py` | `paper_results.py --labels verified` |
+| 9 | Cross-validation examples | `fig9_10_errors.py` | `paper_results.py --labels verified` |
+| 10 | Hokkaido test-set examples | `fig9_10_errors.py` | `paper_hokkaido_examples.py` |
+| 11 | Blockage probability near Anamizu | `score_fig11.py`, `fig11_probability.py` | `paper_revision/draw_landscape.py` |
+
+The next paragraph describes the earlier versions, except for the sample selection, which is unchanged.
 
 The diagrams use Arial; regenerating them requires Arial to be installed. The network diagram is cropped to its diagram content and centres both branch headings over their respective boxes, with matching spacing above the boxes. The dataset-preparation diagram uses 10.2–10.5 pt main labels with wrapped descriptions for readability. In the dataset-example figure, row (c) uses verified blocked sample `noto_00999`. `paper_revision/draw_landscape.py` uses genuine GSI images, the bundled local OSM road subset and the existing blockage annotations. It requires `curl` on PATH or `CURL_BIN` to point to the executable. Panels (a) and (b) retain the original overview images. Panel (c) uses semi-transparent 10 m wide road corridors: recorded blocked segments are red, and remaining mapped road portions are green under the figure's annotation convention. This is an illustrative annotation overlay, not a new evaluation-label set or a model prediction map. Panel (d) uses the same 11 January 2024 GSI layer at zoom 18 for a 220 m by 147 m blockage close-up, located by the dashed rectangle in (c), with dashed connectors from its right corners to the left corners of (d) to show the enlargement. Source metadata and crop coordinates are recorded in `docs/figure_sources.json`. The second false-alarm pair in the cross-validation example figure is visually selected sample `noto_01082`, with unchanged OOF probability 0.96839. Other pairs, and all pairs of the Hokkaido example figure, keep the seeded random draw.
 
